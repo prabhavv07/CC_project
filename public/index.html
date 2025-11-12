@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>General Store Management</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: #f7f8fa;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+    header h1 { margin: 0; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 20px;
+    }
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.3rem;
+      color: #444;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 0.9rem; }
+    input, select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #185a9d;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover { background: #14497f; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table th, table td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    table th { background: #f0f0f0; }
+    .actions button {
+      background: #e74c3c;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }
+    .bill {
+      margin-top: 15px;
+      padding: 15px;
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    footer {
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      background: #eee;
+    }
+    @media(max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 General Store Management</h1>
+    <p>Minimal Dashboard</p>
+  </header>
+
+  <div class="container">
+    <!-- Add Item Section -->
+    <section>
+      <h2>Add Item</h2>
+      <form id="itemForm">
+        <label for="itemSelect">Select Item</label>
+        <select id="itemSelect" required>
+          <option value="" disabled selected>-- Choose an item --</option>
+          <option value="Rice">Rice (₹60/kg)</option>
+          <option value="Milk">Milk (₹50/litre)</option>
+          <option value="Bread">Bread (₹30/pack)</option>
+          <option value="Eggs">Eggs (₹6 each)</option>
+          <option value="Oil">Oil (₹150/litre)</option>
+        </select>
+
+        <label for="iprice">Price (₹)</label>
+        <input type="number" id="iprice" readonly>
+
+        <label for="iqty">Quantity</label>
+        <input type="number" id="iqty" required>
+
+        <button type="submit">➕ Add Item</button>
+      </form>
+    </section>
+
+    <!-- Items List -->
+    <section>
+      <h2>Items List</h2>
+      <table id="itemsTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Price (₹)</th>
+            <th>Qty</th>
+            <th>Total (₹)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Bill Section -->
+    <section>
+      <h2>Bill</h2>
+      <div class="bill" id="billArea">
+        <p>No items added yet.</p>
+      </div>
+      <button onclick="printBill()">🖨️ Print Bill</button>
+    </section>
+  </div>
+
+  <footer>
+    &copy; 2025 General Store | All Rights Reserved
+  </footer>
+
+  <script>
+    const itemForm = document.getElementById("itemForm");
+    const itemsTable = document.querySelector("#itemsTable tbody");
+    const billArea = document.getElementById("billArea");
+    const itemSelect = document.getElementById("itemSelect");
+    const priceInput = document.getElementById("iprice");
+
+    let items = [];
+
+    // Predefined item prices
+    const priceList = {
+      "Rice": 60,
+      "Milk": 50,
+      "Bread": 30,
+      "Eggs": 6,
+      "Oil": 150
+    };
+
+    // Auto-fill price when item is selected
+    itemSelect.addEventListener("change", function() {
+      const selected = itemSelect.value;
+      priceInput.value = priceList[selected] || "";
+    });
+
+    // Add Item
+    itemForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = itemSelect.value;
+      const price = parseFloat(priceInput.value);
+      const qty = parseInt(document.getElementById("iqty").value);
+
+      const total = price * qty;
+
+      items.push({ name, price, qty, total });
+      renderItems();
+      renderBill();
+      itemForm.reset();
+    });
+
+    // Render Items in Table
+    function renderItems() {
+      itemsTable.innerHTML = "";
+      items.forEach((item, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.price.toFixed(2)}</td>
+          <td>${item.qty}</td>
+          <td>${item.total.toFixed(2)}</td>
+          <td class="actions"><button onclick="deleteItem(${index})">Delete</button></td>
+        `;
+        itemsTable.appendChild(row);
+      });
+    }
+
+    // Delete Item
+    function deleteItem(index) {
+      items.splice(index, 1);
+      renderItems();
+      renderBill();
+    }
+
+    // Render Bill
+    function renderBill() {
+      if (items.length === 0) {
+        billArea.innerHTML = "<p>No items added yet.</p>";
+        return;
+      }
+      let grandTotal = 0;
+      let billHTML = "<h3>Bill Details</h3><ul>";
+      items.forEach(item => {
+        billHTML += `<li>${item.name} - ${item.qty} × ₹${item.price.toFixed(2)} = ₹${item.total.toFixed(2)}</li>`;
+        grandTotal += item.total;
+      });
+      billHTML += `</ul><h3>Total: ₹${grandTotal.toFixed(2)}</h3>`;
+      billArea.innerHTML = billHTML;
+    }
+
+    // Print Bill
+    function printBill() {
+      const printWindow = window.open("", "", "width=600,height=600");
+      printWindow.document.write("<html><head><title>Bill</title></head><body>");
+      printWindow.document.write("<h2>🛒 General Store Bill</h2>");
+      printWindow.document.write(billArea.innerHTML);
+      printWindow.document.write("</body></html>");
+      printWindow.document.close();
+      printWindow.print();
+    }
+  </script> 
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7BTSLZ8874"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7BTSLZ8874');
+</script>
+</body>
+</html>
+
